@@ -31,6 +31,9 @@ ${person.headline}. ${person.role} at ${person.company} (${person.companyLocatio
 - GitHub: ${person.github}
 - Resume (PDF): ${SITE_URL}${person.resume}
 - Resume (HTML): ${SITE_URL}/resume
+- Projects: ${SITE_URL}/projects
+- Experience: ${SITE_URL}/experience
+- Skills: ${SITE_URL}/skills
 - Privacy: ${SITE_URL}/privacy
 
 ## Common questions

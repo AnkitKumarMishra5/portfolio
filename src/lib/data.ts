@@ -147,7 +147,7 @@ export const experience: Company[] = [
           "Architected and own the complete monetization stack from scratch: Stripe payment integration, subscription management, and the full billing schema.",
           "Cut API response times by 75 to 80% through caching strategies, query optimization, and async refactoring across high-traffic endpoints.",
           "Engineered configurable supplier workflows with buyer-driven dynamic forms and complex D3.js relational data visualizations, expanding the product's core analytical capabilities.",
-          "Drove the full design-to-engineering pipeline in Figma, with 10+ features shipped end to end from concept to production.",
+          "Drive the full design-to-engineering pipeline in Figma, shipping 10+ features end to end from concept to production.",
         ],
       },
     ],

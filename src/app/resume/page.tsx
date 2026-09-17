@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import {
   awards,
@@ -10,28 +9,18 @@ import {
   skillGroups,
   teaching,
 } from "@/lib/data";
-import { SITE_URL, absolute } from "@/lib/site";
+import { absolute } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
+import { SUB_PAGES } from "@/components/SubPage";
 import { resumeJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { IconArrowUpRight, IconDownload } from "@/components/ui/Icons";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/resume",
   title: "Resume",
   description: `Full resume for ${person.name}: ${person.headline}. FinTech, RegTech, KYC and compliance, payments, API performance and LLM systems.`,
-  alternates: {
-    canonical: "/resume",
-    types: { "application/pdf": absolute(person.resume) },
-  },
-  openGraph: {
-    title: `Resume | ${person.name}`,
-    description: `${person.headline}. FinTech, RegTech, KYC and compliance, payments, API performance and LLM systems.`,
-    url: `${SITE_URL}/resume`,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `Resume | ${person.name}`,
-    description: `${person.headline}. FinTech, RegTech, KYC and compliance, payments, API performance and LLM systems.`,
-  },
-};
+  alternates: { types: { "application/pdf": absolute(person.resume) } },
+});
 
 function Block({
   title,
@@ -74,6 +63,15 @@ export default function ResumePage() {
           <IconDownload className="size-3.5 text-ink-3 transition-transform group-hover:translate-y-0.5" />
           Download PDF
         </a>
+        <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[13.5px] sm:ml-auto">
+          {SUB_PAGES.filter((pg) => pg.href !== "/resume").map((pg) => (
+            <li key={pg.href}>
+              <Link href={pg.href} className="text-ink-3 transition-colors hover:text-ink link-sweep">
+                {pg.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
 
       <header>

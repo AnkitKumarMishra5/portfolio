@@ -15,13 +15,17 @@ export function Mark({
   src,
   padding = 0,
   background = "transparent",
+  shape = "rounded",
 }: {
   size: number;
   src: string;
   padding?: number;
   background?: string;
+  /** circle: fills the circular mask Google Search and most launchers apply; square: iOS applies its own mask */
+  shape?: "rounded" | "circle" | "square";
 }) {
   const box = size - Math.round(size * padding) * 2;
+  const radius = shape === "circle" ? box / 2 : shape === "square" ? 0 : Math.round(box * 0.22);
   const outer: CSSProperties = {
     width: "100%",
     height: "100%",
@@ -37,7 +41,7 @@ export function Mark({
         width={box}
         height={box}
         alt=""
-        style={{ width: box, height: box, borderRadius: Math.round(box * 0.22), objectFit: "cover" }}
+        style={{ width: box, height: box, borderRadius: radius, objectFit: "cover" }}
       />
     </div>
   );

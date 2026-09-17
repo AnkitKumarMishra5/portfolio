@@ -15,7 +15,7 @@ export default function NotFound() {
         That page is not here.
       </h1>
       <p className="mt-5 max-w-xl text-pretty text-[16px] leading-[1.65] text-ink-2">
-        Everything on this site lives on one page plus the resume. Pick one of those,
+        Everything on this site lives on the home page, the projects, experience and skills pages, and the resume. Pick one of those,
         or email me at{" "}
         <a href={`mailto:${person.email}`} className="text-accent-ink link-sweep">
           {person.email}
@@ -36,7 +36,7 @@ export default function NotFound() {
           Read the resume
         </Link>
         <Link
-          href="/#projects"
+          href="/projects"
           className="rounded-full border border-line-2 px-5 py-3 text-ink"
         >
           See the projects

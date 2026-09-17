@@ -84,7 +84,7 @@ export const websiteNode = {
   "@id": WEBSITE_ID,
   url: SITE_URL,
   name: SITE_NAME,
-  alternateName: [`${person.name} Portfolio`, "ankitkumarmishra.is-a.dev"],
+  alternateName: ["Ankit Kumar Mishra"],
   description: person.shortBio,
   inLanguage: "en",
   publisher: { "@id": PERSON_ID },
@@ -92,6 +92,31 @@ export const websiteNode = {
   copyrightHolder: { "@id": PERSON_ID },
   copyrightYear: 2026,
 };
+
+export const projectId = (name: string) => `${SITE_URL}/#project-${name.toLowerCase().replace(/\s+/g, "-")}`;
+
+export const projectNodes = projects.map((p) => ({
+  "@type": "SoftwareApplication",
+  "@id": projectId(p.name),
+  name: p.name,
+  description: p.summary,
+  url: p.live,
+  image: absolute(p.shot),
+  screenshot: absolute(p.shot),
+  applicationCategory: "WebApplication",
+  operatingSystem: "Web",
+  datePublished: p.year,
+  author: { "@id": PERSON_ID },
+  creator: { "@id": PERSON_ID },
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  isBasedOn: {
+    "@type": "SoftwareSourceCode",
+    name: `${p.name} source`,
+    codeRepository: p.repo,
+    programmingLanguage: p.stack[1] === "TypeScript" ? "TypeScript" : "JavaScript",
+    author: { "@id": PERSON_ID },
+  },
+}));
 
 export const homeJsonLd = {
   "@context": "https://schema.org",
@@ -123,28 +148,7 @@ export const homeJsonLd = {
         acceptedAnswer: { "@type": "Answer", text: f.a },
       })),
     },
-    ...projects.map((p) => ({
-      "@type": "SoftwareApplication",
-      "@id": `${SITE_URL}/#project-${p.name.toLowerCase().replace(/\s+/g, "-")}`,
-      name: p.name,
-      description: p.summary,
-      url: p.live,
-      image: absolute(p.shot),
-      screenshot: absolute(p.shot),
-      applicationCategory: "WebApplication",
-      operatingSystem: "Web",
-      datePublished: p.year,
-      author: { "@id": PERSON_ID },
-      creator: { "@id": PERSON_ID },
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      isBasedOn: {
-        "@type": "SoftwareSourceCode",
-        name: `${p.name} source`,
-        codeRepository: p.repo,
-        programmingLanguage: p.stack[1] === "TypeScript" ? "TypeScript" : "JavaScript",
-        author: { "@id": PERSON_ID },
-      },
-    })),
+    ...projectNodes,
   ],
 };
 

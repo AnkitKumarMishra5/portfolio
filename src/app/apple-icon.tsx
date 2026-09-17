@@ -6,7 +6,7 @@ export const contentType = "image/png";
 
 export default async function AppleIcon() {
   return new ImageResponse(
-    <Mark size={180} src={await photoSrc()} padding={0.08} background={MARK_BG} />,
+    <Mark size={180} src={await photoSrc()} shape="square" background={MARK_BG} />,
     { ...size }
   );
 }

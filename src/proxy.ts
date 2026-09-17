@@ -17,6 +17,9 @@ export const config = {
   matcher: [
     "/",
     "/resume",
+    "/projects",
+    "/experience",
+    "/skills",
     "/privacy",
     "/llms.txt",
     "/sitemap.xml",

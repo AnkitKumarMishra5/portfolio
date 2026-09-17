@@ -66,8 +66,9 @@ export function Scramble({
   }, [text, speed, reduced]);
 
   return (
-    <span ref={ref} className={className} aria-label={text}>
+    <span ref={ref} className={className}>
       <span aria-hidden>{reduced ? text : shown}</span>
+      <span className="sr-only">{text}</span>
     </span>
   );
 }

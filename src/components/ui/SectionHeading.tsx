@@ -38,7 +38,10 @@ export function SectionHeading({
       >
         <span className="mono text-[11px] text-accent-ink">{index}</span>
         <span className="h-px w-8 bg-line-2" />
-        <Scramble text={kicker} className="label" />
+        {/* The h2 below already carries the kicker for screen readers. */}
+        <span aria-hidden>
+          <Scramble text={kicker} className="label" />
+        </span>
       </motion.div>
 
       <h2 className="h-display text-[clamp(2.1rem,5vw,3.6rem)] text-ink">

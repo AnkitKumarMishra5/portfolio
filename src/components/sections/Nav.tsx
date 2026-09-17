@@ -60,7 +60,6 @@ export function Nav() {
           <a
             href="#top"
             className="group flex shrink-0 items-center gap-2.5 pl-1.5"
-            aria-label="Back to top"
           >
             <span className="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg border border-line-2 bg-surface-2">
               <span
@@ -78,6 +77,7 @@ export function Nav() {
             <span className="hidden text-[14px] font-medium tracking-[-0.01em] text-ink sm:block">
               Ankit Kumar Mishra
             </span>
+            <span className="sr-only">, back to top</span>
           </a>
 
           <ul className="hidden flex-1 items-center justify-center gap-0.5 lg:flex">

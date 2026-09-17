@@ -39,6 +39,19 @@ export function Footer() {
                 <span className="link-sweep">{label}</span>
               </a>
             ))}
+            {[
+              { label: "Projects", href: "/projects" },
+              { label: "Experience", href: "/experience" },
+              { label: "Skills", href: "/skills" },
+            ].map(({ label, href }) => (
+              <a
+                key={href}
+                href={href}
+                className="py-1 text-[14px] text-ink-2 transition-colors duration-300 hover:text-ink"
+              >
+                <span className="link-sweep">{label}</span>
+              </a>
+            ))}
             <a
               href="/resume"
               className="group flex items-center gap-2 py-1 text-[14px] text-ink-2 transition-colors duration-300 hover:text-ink"

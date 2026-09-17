@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/site";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PATHS = ["/", "/resume", "/privacy", "/llms.txt", person.resume];
+const PATHS = ["/", "/projects", "/experience", "/skills", "/resume", "/privacy", "/llms.txt", person.resume];
 
 export async function POST(req: Request) {
   const url = new URL(req.url);

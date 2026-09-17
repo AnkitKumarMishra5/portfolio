@@ -49,6 +49,7 @@ export const metadata: Metadata = {
     "RAG",
     "MCP",
     "Mangalore",
+    "Mangaluru",
     "Remote",
   ],
   authors: [{ name: person.name, url: SITE_URL }],
