@@ -213,7 +213,14 @@ export function Projects() {
       </div>
 
       <Reveal>
-        <div className="mt-20 flex justify-center">
+        <div className="mt-20 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="/projects"
+            className="group inline-flex items-center gap-2 rounded-full border border-line-2 bg-surface/40 px-6 py-3.5 text-[14px] text-ink-2 transition-colors duration-300 hover:border-line-3 hover:text-ink"
+          >
+            <span className="link-sweep">All four projects in detail</span>
+            <IconArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
           <a
             href="https://github.com/AnkitKumarMishra5"
             target="_blank"

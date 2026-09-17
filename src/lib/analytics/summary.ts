@@ -49,6 +49,7 @@ const strOf = (v: unknown) => (typeof v === "string" && v ? v : null);
 
 export type Person = {
   id: string;
+  kind: "person" | "unverified" | "automated";
   stable: boolean;
   first: string;
   last: string;
@@ -71,7 +72,9 @@ export type Person = {
 };
 
 function foldPeople(list: UsageEvent[]): Person[] {
-  type Acc = Omit<Person, "days" | "sections" | "paths" | "actions" | "targets" | "standing"> & {
+  type Acc = Omit<Person, "days" | "sections" | "paths" | "actions" | "targets" | "standing" | "kind"> & {
+    auto: boolean;
+    inputs: number;
     dayset: Set<string>;
     sectionset: Set<string>;
     pathset: Set<string>;
@@ -106,6 +109,8 @@ function foldPeople(list: UsageEvent[]): Person[] {
         actionlist: [],
         targetlist: [],
         lastVisitAt: 0,
+        auto: false,
+        inputs: 0,
       };
       by.set(id, p);
     }
@@ -123,9 +128,11 @@ function foldPeople(list: UsageEvent[]): Person[] {
       p.place = [strOf(e.city), strOf(e.region), strOf(e.country)].filter(Boolean).join(", ") || p.place;
       p.device = strOf(e.device) || p.device;
       p.client = [strOf(e.os), strOf(e.browser)].filter(Boolean).join(" · ") || p.client;
+      if (e.auto === true) p.auto = true;
     }
     if (e.type === "leave") {
       p.seconds += numOf(e.seconds) || 0;
+      if (e.real === true) p.inputs += Math.max(1, numOf(e.inputs) || 1);
       p.scrollPct = Math.max(p.scrollPct, numOf(e.scrollPct) || 0);
       if (Array.isArray(e.sections)) e.sections.forEach((s) => typeof s === "string" && p!.sectionset.add(s));
     }
@@ -141,6 +148,10 @@ function foldPeople(list: UsageEvent[]): Person[] {
   return [...by.values()]
     .map((p) => {
       const days = p.dayset.size;
+      // Someone is a person once they move, type, tap or click something.
+      // Everything else is left in its own bucket rather than counted as a visitor.
+      const interacted = p.inputs > 0 || p.targetlist.length > 0 || p.asked > 0;
+      const kind: Person["kind"] = p.auto ? "automated" : interacted ? "person" : "unverified";
       const engaged = p.seconds >= 30 || p.scrollPct >= 50 || p.sectionset.size >= 3;
       const targets = [...new Set(p.targetlist)];
       const standing = targets.some((t) => CONTACT.has(t))
@@ -158,6 +169,7 @@ function foldPeople(list: UsageEvent[]): Person[] {
                   : { key: "bounced", label: "Glanced" };
       return {
         id: p.id,
+        kind,
         stable: p.stable,
         first: p.first,
         last: p.last,
@@ -261,11 +273,17 @@ export async function summarize(range: Range = "all") {
   const list = all.filter((e) => Date.parse(e.t) >= cutoff).sort((a, b) => a.t.localeCompare(b.t));
 
   const humans = list.filter((e) => e.type !== "crawl" && !e.bot);
-  const visits = humans.filter((e) => e.type === "visit");
-  const leaves = humans.filter((e) => e.type === "leave");
-  const clicks = humans.filter((e) => e.type === "click");
-  const asks = humans.filter((e) => e.type === "ask");
-  const people = foldPeople(humans);
+  const folded = foldPeople(humans);
+  const people = folded.filter((p) => p.kind === "person");
+  const unverified = folded.filter((p) => p.kind === "unverified");
+  const automated = folded.filter((p) => p.kind === "automated");
+  const machineIds = new Set([...unverified, ...automated].map((p) => p.id));
+  const isHuman = (e: UsageEvent) => !machineIds.has(String(e.person));
+  const real = humans.filter(isHuman);
+  const visits = real.filter((e) => e.type === "visit");
+  const leaves = real.filter((e) => e.type === "leave");
+  const clicks = real.filter((e) => e.type === "click");
+  const asks = real.filter((e) => e.type === "ask");
 
   const stays = leaves.map((e) => numOf(e.seconds) || 0);
   const scrolls = leaves.map((e) => numOf(e.scrollPct) ?? 0);
@@ -340,6 +358,9 @@ export async function summarize(range: Range = "all") {
       asks: asks.length,
       crawls: list.filter((e) => e.type === "crawl").length,
       botVisits: list.filter((e) => e.type === "visit" && e.bot).length,
+      unverified: unverified.length,
+      automated: automated.length,
+      machineVisits: humans.filter((e) => e.type === "visit" && machineIds.has(String(e.person))).length,
     },
     funnel: [
       { step: "Opened the site", people: opened.size, pct: opened.size ? 100 : 0 },
@@ -382,6 +403,7 @@ export async function summarize(range: Range = "all") {
       .map((e) => ({ t: e.t, person: strOf(e.person), question: strOf(e.question) || "", ok: Boolean(e.ok), source: strOf(e.source) })),
     crawlers: crawlers(list),
     people,
-    activity: activity(humans, people),
+    machines: [...automated, ...unverified].sort((a, b) => b.last.localeCompare(a.last)),
+    activity: activity(real, people),
   };
 }

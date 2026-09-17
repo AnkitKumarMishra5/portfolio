@@ -59,13 +59,34 @@ export function client(headers: Headers) {
 
 type Body = Record<string, unknown>;
 
+/**
+ * A visit is "automated" when the browser admits it (webdriver), names itself
+ * headless, or is missing things every real browser has. Datacentre visitors
+ * that run our JS to scrape previews land here.
+ */
+function automated(body: Body, device: string) {
+  const langs = num(body.langs, 50);
+  const plugins = num(body.plugins, 50);
+  const hard: string[] = [];
+  if (bool(body.wd)) hard.push("webdriver");
+  if (bool(body.headless)) hard.push("headless");
+  if (langs === 0) hard.push("no-languages");
+  // Recorded but never decisive: privacy browsers hide plugins, and iOS has none.
+  const soft = device === "desktop" && plugins === 0 ? ["no-plugins"] : [];
+  return { auto: hard.length > 0, flags: [...hard, ...soft].join(",") || null };
+}
+
 export async function recordVisit(headers: Headers, body: Body) {
   const { person, stable } = await personId(headers, body.vid);
   const ref = refHost(body.ref);
   const utmSource = str(body.utmSource, 40);
   const { channel, source } = classify({ ref, utmSource });
   const c = client(headers);
+  const machine = automated(body, c.device);
   return track("visit", {
+    auto: machine.auto,
+    autoFlags: machine.flags,
+    focus: bool(body.focus),
     person,
     stable,
     pv: str(body.pv, 16),
@@ -106,6 +127,8 @@ export async function recordLeave(headers: Headers, body: Body) {
     : [];
   return track("leave", {
     person,
+    real: bool(body.real),
+    inputs: num(body.inputs, 1e5),
     pv: str(body.pv, 16),
     path: path(body.path),
     seconds,

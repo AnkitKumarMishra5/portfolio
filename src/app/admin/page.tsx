@@ -174,7 +174,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
 
       <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
         <Tile value={t.visits} label="page views" note={`${t.today} people today · ${t.lastHour} in the last hour`} />
-        <Tile value={t.people} label="people" note={`${t.returning} came back`} />
+        <Tile value={t.people} label="people" note={`${t.returning} came back · ${t.automated + t.unverified} machines filtered out`} />
         <Tile value={t.medianSeconds === null ? "—" : fmtSeconds(t.medianSeconds)} label="median time on page" />
         <Tile value={t.medianScroll === null ? "—" : `${t.medianScroll}%`} label="median scroll depth" note={`${t.bouncePct}% bounced`} />
         <Tile value={t.contacted} label="made contact" note={`email, LinkedIn or X · ${t.conversionPct}% of people did something`} />
@@ -360,7 +360,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         )}
       </Panel>
 
-      <Panel title="People" hint={PERSISTENT_IDS ? "same browser recognised across days" : "one pseudonym per browser per day; IPs are never stored"} className="mt-4">
+      <Panel title="People" hint={`verified by real input · ${PERSISTENT_IDS ? "same browser recognised across days" : "one pseudonym per browser per day; IPs are never stored"}`} className="mt-4">
         {s.people.length ? (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
@@ -422,6 +422,52 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           </div>
         ) : (
           <p className="text-[13px] text-ink-4">No visitors recorded yet.</p>
+        )}
+      </Panel>
+
+      <Panel
+        title="Machines"
+        hint="ran the page but never moved, typed or tapped: scrapers, previews and datacentre visitors"
+        className="mt-4"
+      >
+        {s.machines.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr>
+                  <th className={th}>Who</th>
+                  <th className={th}>Why</th>
+                  <th className={th}>Last seen</th>
+                  <th className={th}>Views</th>
+                  <th className={th}>Time</th>
+                  <th className={th}>Where</th>
+                  <th className={th}>Client</th>
+                </tr>
+              </thead>
+              <tbody>
+                {s.machines.slice(0, 60).map((p) => (
+                  <tr key={p.id}>
+                    <td className={`${td} mono text-ink-3`}>{p.id}</td>
+                    <td className={td}>
+                      <Pill tone={p.kind === "automated" ? "bad" : "neutral"}>
+                        {p.kind === "automated" ? "Automated" : "No input"}
+                      </Pill>
+                    </td>
+                    <td className={`${td} whitespace-nowrap`}>{when(p.last)}</td>
+                    <td className={`${td} mono`}>{p.visits}</td>
+                    <td className={`${td} mono`}>{p.seconds ? fmtSeconds(p.seconds) : "—"}</td>
+                    <td className={td}>{p.place || "—"}</td>
+                    <td className={td}>
+                      {p.device || "—"}
+                      {p.client ? <span className="block text-[11px] text-ink-4">{p.client}</span> : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-[13px] text-ink-4">No machine traffic in this period.</p>
         )}
       </Panel>
 

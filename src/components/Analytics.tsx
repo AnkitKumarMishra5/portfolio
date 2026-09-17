@@ -9,7 +9,29 @@ const ENABLED = process.env.NEXT_PUBLIC_ANALYTICS !== "off";
 const PERSISTENT = process.env.NEXT_PUBLIC_ANALYTICS_PERSISTENT_ID === "1";
 const ENDPOINT = "/api/track";
 
-type Nav = Navigator & { globalPrivacyControl?: boolean; connection?: { effectiveType?: string } };
+type Nav = Navigator & {
+  globalPrivacyControl?: boolean;
+  connection?: { effectiveType?: string };
+  webdriver?: boolean;
+};
+
+/** Signals that separate a person from a headless browser running our JS. */
+function automation() {
+  const n = navigator as Nav;
+  let plugins = -1;
+  try {
+    plugins = n.plugins?.length ?? -1;
+  } catch {
+    plugins = -1;
+  }
+  return {
+    wd: n.webdriver === true,
+    headless: /Headless|PhantomJS|Electron\//i.test(n.userAgent),
+    langs: Array.isArray(n.languages) ? n.languages.length : 0,
+    plugins,
+    focus: document.hasFocus(),
+  };
+}
 
 function optedOut() {
   const n = navigator as Nav;
@@ -90,6 +112,14 @@ export function Analytics() {
     const params = new URLSearchParams(location.search);
     const base = { pv, path, vid: vid() };
 
+    // A person moves a pointer, types, taps or wheels. Headless visitors that run
+    // our JS usually do none of these, so this is what marks a visit as real.
+    let real = false;
+    let inputs = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let moved = 0;
+
     let visibleSince = document.visibilityState === "visible" ? Date.now() : 0;
     let visibleMs = 0;
     let scrollPct = 0;
@@ -122,6 +152,7 @@ export function Analytics() {
         reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
         touch: matchMedia("(pointer: coarse)").matches,
         connection: n.connection?.effectiveType || null,
+        ...automation(),
         standalone: matchMedia("(display-mode: standalone)").matches,
         ...timing(),
       });
@@ -133,6 +164,22 @@ export function Analytics() {
     };
     if (document.readyState === "complete") armVisit();
     else addEventListener("load", armVisit, { once: true });
+
+    const markReal = () => {
+      inputs += 1;
+      real = true;
+    };
+    const onPointer = (ev: PointerEvent | MouseEvent) => {
+      if (lastX || lastY) moved += Math.abs(ev.clientX - lastX) + Math.abs(ev.clientY - lastY);
+      lastX = ev.clientX;
+      lastY = ev.clientY;
+      if (moved > 24) markReal();
+    };
+    addEventListener("pointermove", onPointer, { passive: true });
+    addEventListener("pointerdown", markReal, { passive: true });
+    addEventListener("touchstart", markReal, { passive: true });
+    addEventListener("keydown", markReal, { passive: true });
+    addEventListener("wheel", markReal, { passive: true });
 
     const onScroll = () => {
       const doc = document.documentElement;
@@ -172,7 +219,16 @@ export function Analytics() {
       const seconds = Math.round(visibleMs / 1000);
       if (seconds < 1) return;
       send(
-        { ...base, type: "leave", seconds, scrollPct, sections: [...sections], vitals: vitals.current },
+        {
+          ...base,
+          type: "leave",
+          seconds,
+          scrollPct,
+          sections: [...sections],
+          real,
+          inputs,
+          vitals: vitals.current,
+        },
         true
       );
     };
@@ -187,6 +243,11 @@ export function Analytics() {
       clearTimeout(visitTimer);
       removeEventListener("load", armVisit);
       removeEventListener("scroll", onScroll);
+      removeEventListener("pointermove", onPointer);
+      removeEventListener("pointerdown", markReal);
+      removeEventListener("touchstart", markReal);
+      removeEventListener("keydown", markReal);
+      removeEventListener("wheel", markReal);
       observer.disconnect();
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("auxclick", onClick, true);

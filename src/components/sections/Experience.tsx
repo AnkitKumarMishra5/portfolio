@@ -6,6 +6,7 @@ import { experience } from "@/lib/data";
 import { Section, SectionHeading } from "../ui/SectionHeading";
 import { SectionTexture } from "../ui/SectionTexture";
 import { LogStream } from "../ui/LogStream";
+import { IconArrowUpRight } from "../ui/Icons";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -132,6 +133,16 @@ export function Experience() {
             duration={62}
           />
         </div>
+      </div>
+
+      <div className="mt-16 flex justify-center">
+        <a
+            href="/experience"
+            className="group inline-flex items-center gap-2 rounded-full border border-line-2 bg-surface/40 px-6 py-3.5 text-[14px] text-ink-2 transition-colors duration-300 hover:border-line-3 hover:text-ink"
+          >
+            <span className="link-sweep">Every role, in full</span>
+            <IconArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
       </div>
     </Section>
   );

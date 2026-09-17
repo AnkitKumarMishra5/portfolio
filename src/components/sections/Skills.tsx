@@ -8,6 +8,7 @@ import { SkillGlyph } from "../ui/SkillGlyph";
 import { Section, SectionHeading } from "../ui/SectionHeading";
 import { SpotlightCard } from "../ui/Spotlight";
 import { SectionTexture } from "../ui/SectionTexture";
+import { IconArrowUpRight } from "../ui/Icons";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -103,6 +104,16 @@ export function Skills() {
             </SpotlightCard>
           </motion.div>
         ))}
+      </div>
+
+      <div className="mt-14 flex justify-center">
+        <a
+            href="/skills"
+            className="group inline-flex items-center gap-2 rounded-full border border-line-2 bg-surface/40 px-6 py-3.5 text-[14px] text-ink-2 transition-colors duration-300 hover:border-line-3 hover:text-ink"
+          >
+            <span className="link-sweep">Where each skill was used</span>
+            <IconArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
       </div>
     </Section>
   );
