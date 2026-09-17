@@ -13,6 +13,14 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    return [
+      // Earlier names of the resume PDF. Links already shared (GitHub README, LinkedIn,
+      // Google's index) use them, so they redirect permanently instead of 404ing.
+      { source: "/AnkitKumarMishraResume.pdf", destination: "/ankit-kumar-mishra-resume.pdf", permanent: true },
+      { source: "/AnkitKumarMishra-Resume.pdf", destination: "/ankit-kumar-mishra-resume.pdf", permanent: true },
+    ];
+  },
   images: { formats: ["image/avif", "image/webp"] },
   async headers() {
     return [
@@ -24,6 +32,11 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "Cache-Control", value: "no-store, max-age=0" },
         ],
+      },
+      {
+        source: "/ankit-kumar-mishra-resume.pdf",
+        // Opens in the browser as before; "Save" names the file readably.
+        headers: [{ key: "Content-Disposition", value: 'inline; filename="Ankit-Kumar-Mishra-Resume.pdf"' }],
       },
       {
         source: "/(.*)\\.(pdf|svg|jpg|png|txt)",

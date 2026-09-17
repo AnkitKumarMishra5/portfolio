@@ -38,7 +38,7 @@ export const person = {
   linkedinHandle: "ankitkumarmishra",
   github: "https://github.com/AnkitKumarMishra5",
   githubHandle: "AnkitKumarMishra5",
-  resume: "/AnkitKumarMishraResume.pdf",
+  resume: "/ankit-kumar-mishra-resume.pdf",
   photo: "/ankit.jpg",
 } as const;
 

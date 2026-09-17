@@ -24,7 +24,7 @@ export const config = {
     "/llms.txt",
     "/sitemap.xml",
     "/robots.txt",
-    "/AnkitKumarMishraResume.pdf",
+    "/ankit-kumar-mishra-resume.pdf",
     "/.well-known/security.txt",
   ],
 };

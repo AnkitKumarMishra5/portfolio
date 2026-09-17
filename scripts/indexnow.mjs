@@ -6,7 +6,7 @@ if (!key) {
   process.exit(1);
 }
 const host = new URL(site).host;
-const urlList = ["/", "/resume", "/privacy", "/AnkitKumarMishraResume.pdf", "/llms.txt"].map((p) => site + p);
+const urlList = ["/", "/resume", "/privacy", "/ankit-kumar-mishra-resume.pdf", "/llms.txt"].map((p) => site + p);
 
 const res = await fetch("https://api.indexnow.org/indexnow", {
   method: "POST",
