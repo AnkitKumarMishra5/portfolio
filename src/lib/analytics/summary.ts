@@ -50,6 +50,8 @@ const strOf = (v: unknown) => (typeof v === "string" && v ? v : null);
 export type Person = {
   id: string;
   kind: "person" | "unverified" | "automated";
+  /** why this visit counted as a person, in plain words */
+  evidence: string | null;
   stable: boolean;
   first: string;
   last: string;
@@ -72,9 +74,12 @@ export type Person = {
 };
 
 function foldPeople(list: UsageEvent[]): Person[] {
-  type Acc = Omit<Person, "days" | "sections" | "paths" | "actions" | "targets" | "standing" | "kind"> & {
+  type Acc = Omit<Person, "days" | "sections" | "paths" | "actions" | "targets" | "standing" | "kind" | "evidence"> & {
     auto: boolean;
     inputs: number;
+    whyset: Set<string>;
+    /** false for visits recorded before input tracking shipped */
+    signals: boolean;
     dayset: Set<string>;
     sectionset: Set<string>;
     pathset: Set<string>;
@@ -111,6 +116,8 @@ function foldPeople(list: UsageEvent[]): Person[] {
         lastVisitAt: 0,
         auto: false,
         inputs: 0,
+        whyset: new Set<string>(),
+        signals: false,
       };
       by.set(id, p);
     }
@@ -129,10 +136,16 @@ function foldPeople(list: UsageEvent[]): Person[] {
       p.device = strOf(e.device) || p.device;
       p.client = [strOf(e.os), strOf(e.browser)].filter(Boolean).join(" · ") || p.client;
       if (e.auto === true) p.auto = true;
+      if ("auto" in e) p.signals = true;
     }
     if (e.type === "leave") {
       p.seconds += numOf(e.seconds) || 0;
-      if (e.real === true) p.inputs += Math.max(1, numOf(e.inputs) || 1);
+      if (e.real === true) {
+        p.inputs += 1;
+        const why = strOf(e.why);
+        const acc = p;
+        if (why) why.split(", ").forEach((w) => acc.whyset.add(w));
+      }
       p.scrollPct = Math.max(p.scrollPct, numOf(e.scrollPct) || 0);
       if (Array.isArray(e.sections)) e.sections.forEach((s) => typeof s === "string" && p!.sectionset.add(s));
     }
@@ -148,11 +161,18 @@ function foldPeople(list: UsageEvent[]): Person[] {
   return [...by.values()]
     .map((p) => {
       const days = p.dayset.size;
-      // Someone is a person once they move, type, tap or click something.
-      // Everything else is left in its own bucket rather than counted as a visitor.
-      const interacted = p.inputs > 0 || p.targetlist.length > 0 || p.asked > 0;
-      const kind: Person["kind"] = p.auto ? "automated" : interacted ? "person" : "unverified";
       const engaged = p.seconds >= 30 || p.scrollPct >= 50 || p.sectionset.size >= 3;
+      // Someone is a person once they move, type, tap or click something. Visits
+      // recorded before input tracking shipped carry no such evidence, so they
+      // fall back to the old rule (time, scroll depth, sections read) instead of
+      // being written off as machines.
+      const interacted = p.inputs > 0 || p.targetlist.length > 0 || p.asked > 0;
+      const evidence = p.targetlist.length ? [...p.whyset, "clicked a link"] : [...p.whyset];
+      const kind: Person["kind"] = p.auto
+        ? "automated"
+        : interacted || (!p.signals && engaged)
+          ? "person"
+          : "unverified";
       const targets = [...new Set(p.targetlist)];
       const standing = targets.some((t) => CONTACT.has(t))
         ? { key: "contact", label: "Made contact" }
@@ -170,6 +190,7 @@ function foldPeople(list: UsageEvent[]): Person[] {
       return {
         id: p.id,
         kind,
+        evidence: evidence.length ? evidence.slice(0, 3).join(" · ") : null,
         stable: p.stable,
         first: p.first,
         last: p.last,

@@ -117,6 +117,28 @@ export async function recordVisit(headers: Headers, body: Body) {
   });
 }
 
+/**
+ * Weighs the evidence that a person was here. Direct input is proof on its own.
+ * Scrolling counts too, but only when it arrives the way people scroll: in
+ * several pushes, or with a change of direction. One programmatic jump does not.
+ */
+export function evidence(raw: unknown) {
+  const e = (raw && typeof raw === "object" ? raw : {}) as Body;
+  const n = (k: string) => Math.max(0, Math.min(1e4, Math.round(Number(e[k]) || 0)));
+  const move = n("move"), key = n("key"), tap = n("tap"), wheel = n("wheel");
+  const select = n("select"), bursts = n("bursts"), back = n("back");
+  const why: string[] = [];
+  if (move) why.push("moved the pointer");
+  if (tap) why.push("tapped or clicked");
+  if (key) why.push("typed");
+  if (wheel) why.push("used the wheel");
+  if (select) why.push("selected text");
+  if (bursts >= 3) why.push(`scrolled in ${bursts} bursts`);
+  if (back) why.push("came back to the tab");
+  const direct = move + key + tap + wheel + select;
+  return { real: direct > 0 || bursts >= 3 || back > 0, inputs: direct, bursts, why: why.join(", ") || null };
+}
+
 export async function recordLeave(headers: Headers, body: Body) {
   const { person } = await personId(headers, body.vid);
   const seconds = num(body.seconds, 6 * 60 * 60);
@@ -125,10 +147,13 @@ export async function recordLeave(headers: Headers, body: Body) {
   const sections = Array.isArray(body.sections)
     ? body.sections.filter((s): s is string => typeof s === "string").map((s) => s.slice(0, 24)).slice(0, 24)
     : [];
+  const ev = evidence(body.ev);
   return track("leave", {
     person,
-    real: bool(body.real),
-    inputs: num(body.inputs, 1e5),
+    real: ev.real,
+    inputs: ev.inputs,
+    bursts: ev.bursts,
+    why: ev.why,
     pv: str(body.pv, 16),
     path: path(body.path),
     seconds,

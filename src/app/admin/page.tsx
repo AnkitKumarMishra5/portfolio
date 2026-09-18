@@ -360,7 +360,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         )}
       </Panel>
 
-      <Panel title="People" hint={`verified by real input · ${PERSISTENT_IDS ? "same browser recognised across days" : "one pseudonym per browser per day; IPs are never stored"}`} className="mt-4">
+      <Panel title="People" hint={`moved, typed, tapped, selected text, or scrolled the way people scroll · ${PERSISTENT_IDS ? "same browser recognised across days" : "one pseudonym per browser per day; IPs are never stored"}`} className="mt-4">
         {s.people.length ? (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
@@ -384,6 +384,9 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                     <td className={`${td} mono text-accent-ink`}>{p.id}</td>
                     <td className={td}>
                       <Pill tone={STANDING_TONE[p.standing.key]}>{p.standing.label}</Pill>
+                      {p.evidence ? (
+                        <span className="mt-1.5 block text-[11px] leading-snug text-ink-4">{p.evidence}</span>
+                      ) : null}
                     </td>
                     <td className={`${td} whitespace-nowrap`} title={`first ${when(p.first)}`}>
                       {when(p.last)}
@@ -427,7 +430,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
 
       <Panel
         title="Machines"
-        hint="ran the page but never moved, typed or tapped: scrapers, previews and datacentre visitors"
+        hint="ran the page and left no trace of a person: no input, and no scrolling beyond a single jump"
         className="mt-4"
       >
         {s.machines.length ? (

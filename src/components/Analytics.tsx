@@ -114,11 +114,15 @@ export function Analytics() {
 
     // A person moves a pointer, types, taps or wheels. Headless visitors that run
     // our JS usually do none of these, so this is what marks a visit as real.
-    let real = false;
-    let inputs = 0;
+    // Evidence that a person is here, not a script. Each kind is recorded
+    // separately so the dashboard can show why a visit counted.
+    const ev = { move: 0, key: 0, tap: 0, wheel: 0, click: 0, select: 0, bursts: 0, back: 0 };
     let lastX = 0;
     let lastY = 0;
     let moved = 0;
+    let lastScrollAt = 0;
+    let lastScrollY = 0;
+    let lastDir = 0;
 
     let visibleSince = document.visibilityState === "visible" ? Date.now() : 0;
     let visibleMs = 0;
@@ -165,23 +169,37 @@ export function Analytics() {
     if (document.readyState === "complete") armVisit();
     else addEventListener("load", armVisit, { once: true });
 
-    const markReal = () => {
-      inputs += 1;
-      real = true;
+    const onPointerMove = (e: PointerEvent | MouseEvent) => {
+      if (lastX || lastY) moved += Math.abs(e.clientX - lastX) + Math.abs(e.clientY - lastY);
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (moved > 24) ev.move += 1;
     };
-    const onPointer = (ev: PointerEvent | MouseEvent) => {
-      if (lastX || lastY) moved += Math.abs(ev.clientX - lastX) + Math.abs(ev.clientY - lastY);
-      lastX = ev.clientX;
-      lastY = ev.clientY;
-      if (moved > 24) markReal();
+    const onTap = () => (ev.tap += 1);
+    const onKey = () => (ev.key += 1);
+    const onWheel = () => (ev.wheel += 1);
+    const onSelect = () => {
+      if ((getSelection()?.toString().length ?? 0) > 3) ev.select += 1;
     };
-    addEventListener("pointermove", onPointer, { passive: true });
-    addEventListener("pointerdown", markReal, { passive: true });
-    addEventListener("touchstart", markReal, { passive: true });
-    addEventListener("keydown", markReal, { passive: true });
-    addEventListener("wheel", markReal, { passive: true });
+    addEventListener("pointermove", onPointerMove, { passive: true });
+    addEventListener("pointerdown", onTap, { passive: true });
+    addEventListener("touchstart", onTap, { passive: true });
+    addEventListener("keydown", onKey, { passive: true });
+    addEventListener("wheel", onWheel, { passive: true });
+    document.addEventListener("selectionchange", onSelect, { passive: true });
 
     const onScroll = () => {
+      const now = Date.now();
+      const y = scrollY || document.documentElement.scrollTop;
+      const dir = y > lastScrollY ? 1 : y < lastScrollY ? -1 : 0;
+      // A person scrolls in separate pushes and changes direction; a script
+      // usually jumps once. Count a burst after a pause, or on a reversal.
+      if (lastScrollAt && now - lastScrollAt > 320) ev.bursts += 1;
+      else if (dir !== 0 && lastDir !== 0 && dir !== lastDir) ev.bursts += 1;
+      if (dir !== 0) lastDir = dir;
+      lastScrollAt = now;
+      lastScrollY = y;
+
       const doc = document.documentElement;
       const max = doc.scrollHeight - innerHeight;
       const pct = max > 0 ? Math.min(100, Math.round(((scrollY || doc.scrollTop) / max) * 100)) : 100;
@@ -225,8 +243,7 @@ export function Analytics() {
           seconds,
           scrollPct,
           sections: [...sections],
-          real,
-          inputs,
+          ev,
           vitals: vitals.current,
         },
         true
@@ -234,7 +251,11 @@ export function Analytics() {
     };
     const onVisibility = () => {
       if (document.visibilityState === "hidden") leave();
-      else if (!visibleSince) visibleSince = Date.now();
+      else if (!visibleSince) {
+        // Coming back to the tab is something a script has no reason to do.
+        ev.back += 1;
+        visibleSince = Date.now();
+      }
     };
     addEventListener("visibilitychange", onVisibility);
     addEventListener("pagehide", leave);
@@ -243,11 +264,12 @@ export function Analytics() {
       clearTimeout(visitTimer);
       removeEventListener("load", armVisit);
       removeEventListener("scroll", onScroll);
-      removeEventListener("pointermove", onPointer);
-      removeEventListener("pointerdown", markReal);
-      removeEventListener("touchstart", markReal);
-      removeEventListener("keydown", markReal);
-      removeEventListener("wheel", markReal);
+      removeEventListener("pointermove", onPointerMove);
+      removeEventListener("pointerdown", onTap);
+      removeEventListener("touchstart", onTap);
+      removeEventListener("keydown", onKey);
+      removeEventListener("wheel", onWheel);
+      document.removeEventListener("selectionchange", onSelect);
       observer.disconnect();
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("auxclick", onClick, true);
