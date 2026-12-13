@@ -370,12 +370,14 @@ export const projects: Project[] = [
       "Extraction is deterministic, with no model involved. Up to thirteen checks then run before anything is persisted, the important ones comparing computed debit and credit totals against the totals the bank printed, so a half-read statement announces itself instead of quietly skewing a year of numbers. The check record is stored with the statement.",
       "Every account is a tenant. Name, date of birth, card digits and statement passwords are sealed with AES-256-GCM under a key derived per account, so a leak scoped to one account cannot unseal another.",
       "The only optional model call rereads merchant names when the category rules get them wrong. A whole upload batch goes in one call, metered at two reviews per card per month with the review reserved in the database before the model is called, and what changed is shown for a glance, never as a required step.",
+      "A rewards tab answers which card to use. Pick a category or type the purchase, and every card is ranked by value back, with caps, the spend that still earns the full rate and rule changes that switch over on their announced date. Gemini, grounded in search, refreshes the rules and current offers, suggests lifetime-free cards for the gaps in the wallet and finds offers near a pincode, all cached and on a daily quota so a revisit makes no call.",
+      "Over time, cards are ranked by spend across the last 3, 6 or 12 statement months, with arrows for how far each moved once the latest month came in.",
     ],
     highlights: [
       { label: "Passwords", value: "14 derived patterns, new ones learned" },
       { label: "Verification", value: "Up to 13 checks against the printed totals" },
       { label: "Encryption", value: "AES-256-GCM, per-account keys" },
-      { label: "Statements", value: "Parsed in memory, never written to disk" },
+      { label: "Rewards", value: "Best card per purchase, rules kept fresh by Gemini" },
     ],
     stack: ["Next.js 16", "TypeScript", "Tailwind v4", "Postgres", "pdf.js", "Recharts", "Neon", "Vercel"],
     live: "https://outlay-expense-tracker.vercel.app/",
@@ -384,7 +386,7 @@ export const projects: Project[] = [
     year: "2026",
     shot: "/shots/outlay.jpg",
     shotAlt:
-      "The Outlay dashboard: a statement month selector above twelve cards ranked by what is still due, settled ones stamped, headline totals showing total due as spends less refunds and cashbacks plus anything carried over, a bills panel showing five of eight settled with the amount still outstanding, how the bill built up date by date and a category split donut",
+      "The Outlay dashboard: a statement month selector above twelve cards ranked by what is still due, settled ones stamped, headline totals showing total due as spends less refunds plus anything carried over, a bills panel showing five of eight settled with a progress bar and the three still due, how the bill built up date by date and a category split donut",
     shotMobile: "/shots/outlay-mobile.jpg",
     shotMobileLabel: "the whole wallet, in a pocket",
     shotMobileAlt:
@@ -910,6 +912,7 @@ export const sourceFiles: SourceFile[] = [
   "verification": "up to 13 checks, debit and credit totals tallied against the printed statement",
   "encryption": "AES-256-GCM under a key derived per account",
   "ai": "optional merchant re-categorisation, 2 reviews per card per month",
+  "rewards": "best card per purchase, rules and offers refreshed by Gemini",
   "live": "outlay-expense-tracker.vercel.app"
 }`,
   },
