@@ -84,7 +84,6 @@ export const websiteNode = {
   "@id": WEBSITE_ID,
   url: `${SITE_URL}/`,
   name: SITE_NAME,
-  alternateName: ["Ankit Mishra", "AKM"],
   description: person.shortBio,
   inLanguage: "en",
   publisher: { "@id": PERSON_ID },
